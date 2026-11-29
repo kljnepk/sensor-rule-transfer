@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this research software, please cite it using this metadata."
+title: "Sensor Rule Transfer"
+type: software
+version: "0.1.0"
+repository-code: "https://github.com/kljnepk/sensor-rule-transfer"
+authors:
+  - family-names: "Wyszyński"
+    given-names: "Piotr"
+keywords:
+  - representation learning
+  - rule transfer
+  - sensor measurements
+  - abstention
