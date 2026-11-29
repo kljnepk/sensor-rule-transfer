@@ -37,6 +37,8 @@ Start with two tasks already suspended. Recalibrate while the fault continues an
 
 This has a measurable availability cost. After **genuine** recovery, the same incomplete calibration still withholds all 1,024 affected decisions. A complete, consistent calibration restores all 1,024. The decision to abstain applies to the affected regime and task.
 
+After any observed contradiction, recovery requires one labeled batch covering every sensor pair recorded for that regime during initial calibration. A separate regression test changes the correct decision at just one of the four pairs. When the next batch omits that pair, v0.1.0 issued 52 false approvals and 52 false denials in 512 constructed cases. The current code withholds all 512 decisions. After a genuine repair, a complete batch restores the rule in all 64 combinations of rule and fault location.
+
 ## Scope and evidence
 
 These are deterministic experiments with synthetic sensors. R008 and R014 are separate experiments. R014 starts with models learned in earlier research stages and fits the task rules again from observable outcomes. The replay recomputes the operating regime and both measurements from sensor readings. The experiment supplies labeled calibration outcomes, including when the signal fails. Detection between calibration batches, noisy measurements, and behavior on physical hardware remain unmeasured.

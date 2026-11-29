@@ -79,12 +79,45 @@ class RegistryTests(unittest.TestCase):
         self.assertIsNone(self.active.predict("line", "joint", (0, None)))
         self.assertEqual(self.active.predict("line", "control", (1, None)), 1)
 
-    def test_one_axis_binding_needs_both_values_for_readmission(self):
+    def test_one_axis_binding_needs_fully_measured_pairs_for_readmission(self):
         failed = self.active.qualify([Observation("line", (0, 0), {"control": 1})])
-        partial = failed.qualify([Observation("line", (0, None), {"control": 0})])
-        self.assertIn(("line", "control"), partial.suspended)
-        full = failed.qualify([Observation("line", (x, None), {"control": x}) for x in (0, 1)])
-        self.assertNotIn(("line", "control"), full.suspended)
+        partial = [Observation("line", (x, None), {"control": x}) for x in (0, 1)]
+        self.assertIsNone(failed.qualify(partial).predict("line", "control", (1, 0)))
+        complete = batch(tasks=("control",)) + partial
+        restored = failed.qualify(complete)
+        self.assertEqual(restored.predict("line", "control", (1, None)), 1)
+
+    def test_persistent_fault_at_one_pair_in_all_sixteen_rules(self):
+        for table in product((0, 1), repeat=4):
+            rows = [Observation("line", pair, {"task": result})
+                    for pair, result in zip(BINARY_DOMAIN, table, strict=True)]
+            healthy = self.base.qualify(rows)
+            for index, row in enumerate(rows):
+                fault = Observation("line", row.axes, {"task": 1 - table[index]})
+                suspended = healthy.qualify([fault])
+                others = rows[:index] + rows[index + 1:]
+                for mask in product((False, True), repeat=len(others)):
+                    subset = [r for r, keep in zip(others, mask, strict=True) if keep]
+                    with self.subTest(table=table, fault=row.axes, mask=mask):
+                        state = suspended.qualify(subset)
+                        self.assertIsNone(state.predict("line", "task", row.axes))
+                with self.subTest(table=table, fault=row.axes):
+                    still_faulty = suspended.qualify(others + [fault])
+                    self.assertIsNone(still_faulty.predict("line", "task", row.axes))
+                    self.assertEqual(suspended.qualify(rows), healthy)
+
+    def test_recovery_uses_only_the_domain_commissioned_for_that_scope(self):
+        for size in (1, 2, 3):
+            with self.subTest(size=size):
+                domain = BINARY_DOMAIN[:size]
+                registry = Registry(("A", "B"), domains={"line": domain})
+                rows = [Observation("line", p, {"task": 1}) for p in domain]
+                healthy = registry.qualify(rows)
+                suspended = healthy.qualify([Observation("line", domain[-1], {"task": 0})])
+                # Repeating an observation cannot cover an omitted pair.
+                incomplete = suspended.qualify(rows[:-1] * 2)
+                self.assertIsNone(incomplete.predict("line", "task", domain[-1]))
+                self.assertEqual(incomplete.qualify(rows), healthy)
 
     def test_restricted_commissioned_domain_never_extrapolates(self):
         state = Registry(("A", "B"), domains={"park": {(0, 0)}}).qualify(
