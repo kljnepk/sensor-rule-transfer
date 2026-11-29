@@ -14,7 +14,7 @@ The negative control zeroes the generator's signal contribution while keeping th
 2. Use the first healthy calibration batch to record observed signatures in each scope. A scope is the regime admitted by the router. In the target scope the batch contains all four binary signatures. Some other scopes exhibit a single signature. A restricted scope rejects inputs outside its commissioned domain.
 3. Collect labeled examples for each (scope, task). A newly learned binding requires coverage of its commissioned domain and a consistent label for each observed signature. Try a constant, then a single axis in either orientation, then an existing two-axis rule in either orientation. Store a new table only if all four signatures are present and the existing rules do not fit. Composition IDs hash the ordered upstream model pins and the four table entries.
 4. Transfer admits the new task while retaining the earlier rule and bindings. A labeled contradiction during the fault suspends the conflicting binding. Other bindings continue to decide where their own inputs suffice.
-5. A suspended binding resumes once one calibration batch covers its required input signatures and all labels match the original rule. An omitted scope or task leaves its current suspension in place. A two-axis composition requires all four signatures. Each experiment branches from the same post-fault state.
+5. A suspended binding resumes when one labeled batch for the same scope and task covers every complete sensor pair recorded when commissioning that scope, and all supplied labels agree with the stored rule. The requirement applies to constant, single-axis and composite rules. A scope commissioned with a single pair can resume after that pair is confirmed. An omitted scope or task retains its suspension. Each experiment branches from the same post-fault state.
 
 Inputs for calibration and prediction are separate from the evaluator's labels and archived answers. The evaluator alone knows which signal was removed and which task/case combinations it affects. Positive and negative decisions count as ordinary binary outputs. Abstentions are recorded separately. Each set of 1,024 affected and 1,568 other decisions pools four worlds. The six probes reuse the same two held-out phase splits, so adding their denominators would overstate the independent evidence.
 
@@ -32,6 +32,19 @@ Counts below refer to the 1,024 affected held-out decisions per condition. In ev
 | Restored | One side only | 1,024 / 0 / 0 | 0 / 0 / 1,024 |
 
 The historical policy rebuilt its list of suspended bindings from the current batch. Unseen bindings could lose their suspension, and one-sided matching observations could also cause early reactivation. The revised policy copies suspension state and checks the evidence needed by each binding before clearing it. Full coverage in this binary calibration domain does not establish fault tolerance for new signatures, noise, or faults that leave calibration labels consistent.
+
+## Persistent fault at one commissioned pair
+
+For each of the 16 Boolean functions of two inputs, flip the correct label at one of the four pairs and present the contradiction. Then evaluate the suspended rule at that pair after calibrating on any subset of the other three pairs, including the empty subset. This gives 16 × 4 × 8 = 512 deterministic cases. Version 0.1.0 checked only the inputs used by the original rule. A constant or single-axis rule could therefore resume even though the observed fault persisted.
+
+| Next calibration batch | v0.1.0 | Current recovery policy |
+| --- | --- | --- |
+| Changed pair omitted, fault persists | 52 false approvals, 52 false denials, 408 abstentions | 512 abstentions |
+| Same incomplete data, actual repair | 104 correct, 408 abstentions | 512 abstentions |
+| All four pairs, fault persists | 64 suspensions | 64 suspensions |
+| All four pairs, actual repair | 64 recoveries | 64 recoveries |
+
+The first two rows have identical observed calibration data. Waiting for the omitted pair trades earlier decisions after repair for protection against the persistent fault. The full-batch rows count each function and fault location once. The test is included in the standard suite as `test_persistent_fault_at_one_pair_in_all_sixteen_rules`.
 
 ## Historical comparators
 

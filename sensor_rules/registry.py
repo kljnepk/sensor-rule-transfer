@@ -41,6 +41,7 @@ class Binding:
         return None if value is None else value ^ int(self.invert)
 
     def support(self, values):
+        """Return the input values used by the active rule for prediction."""
         if self.kind == "constant":
             return ()
         if self.kind == "axis":
@@ -138,9 +139,9 @@ class Registry:
                    for values, label in examples):
                 suspended.add(key)
             elif key in suspended:
-                required = {old.support(point) for point in domain}
-                seen = {old.support(values) for values, _ in examples}
-                if seen == required:
+                # A fault may depend on an axis the healthy rule ignored.
+                observed = {values for values, _ in examples}
+                if domain.issubset(observed):
                     suspended.remove(key)
         result = Registry(self.axis_pins, domains=self.domains)
         object.__setattr__(result, "bindings", MappingProxyType(bindings))
