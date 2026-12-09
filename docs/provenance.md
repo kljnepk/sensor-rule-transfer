@@ -1,6 +1,6 @@
 # Data provenance and verification
 
-All bundled panels are synthetic. The portable code was prepared from Piotr Wyszyński's PROBAUWOLNIENIA research with Codex assistance. The two pinned source runs are from 28 November 2026.
+All bundled panels are synthetic. The portable implementation is derived from Piotr Wyszyński's PROBAUWOLNIENIA research. The two pinned source runs are from 28 November 2026.
 
 | Source archive | SHA-256 of original ZIP |
 | --- | --- |
