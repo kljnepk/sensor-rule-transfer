@@ -47,4 +47,4 @@ The [experiment protocol](docs/experiment.md) describes the holdout, historical 
 
 ## License and contact
 
-Source and included synthetic research fixtures are offered under the [PolyForm Noncommercial License 1.0.0](LICENSE). For commercial licensing, contact Piotr Wyszyński through [GitHub](https://github.com/kljnepk). Attribution is recorded in [NOTICE](NOTICE).
+The source code and included synthetic research fixtures are free for noncommercial use under the [software license](LICENSE). Commercial use requires a separate paid agreement negotiated and signed with [Piotr Wyszyński](https://github.com/kljnepk) in advance. The software license grants no patent rights. Earlier distributions retain their original terms. Attribution is recorded in [NOTICE](NOTICE).
