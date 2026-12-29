@@ -2,7 +2,9 @@
 
 [![Tests](https://github.com/kljnepk/sensor-rule-transfer/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/kljnepk/sensor-rule-transfer/actions/workflows/tests.yml)
 
-A small Python research project that learns a reusable rule from sensor readings and terminal outcomes. In four synthetic worlds, two learned binary measurements jointly determine a decision in one operating regime. A second task can use the same rule with its output reversed. When a local fault erases one measurement, the two dependent tasks withhold their decisions while an independent task continues.
+A sensor fails and two tasks lose the input they need. A third task can still run. When is it safe to restore the suspended decisions?
+
+This offline experiment uses four synthetic worlds. Two tasks share a learned rule with opposite outputs. An incomplete calibration can hide a continuing fault. The [recovery test](docs/experiment.md) measures both incorrect decisions and the cost of waiting for more data.
 
 ## Run it
 
@@ -47,4 +49,8 @@ The [experiment protocol](docs/experiment.md) describes the holdout, historical 
 
 ## License and contact
 
-The source code and included synthetic research fixtures are free for noncommercial use under the [software license](LICENSE). Commercial use requires a separate paid agreement negotiated and signed with [Piotr Wyszyński](https://github.com/kljnepk) in advance. The software license grants no patent rights. Earlier distributions retain their original terms. Attribution is recorded in [NOTICE](NOTICE).
+**This checkout.** The [software license](LICENSE) covers the original code and bundled synthetic fixtures. Noncommercial use is free under its terms. Commercial use requires a separate paid agreement negotiated and signed with Piotr Wyszyński in advance. This license grants no patent rights. [Attribution](NOTICE)
+
+**Archived releases.** [v0.1.1](https://github.com/kljnepk/sensor-rule-transfer/blob/v0.1.1/LICENSE) and [v0.1.0](https://github.com/kljnepk/sensor-rule-transfer/blob/v0.1.0/LICENSE) retain PolyForm Noncommercial 1.0.0, including its patent license provision.
+
+For licensing questions, email [kolejnaepoka@proton.me](mailto:kolejnaepoka@proton.me) with the version and a non-confidential description of the intended use.
