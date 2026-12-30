@@ -2,9 +2,11 @@
 
 [![Tests](https://github.com/kljnepk/sensor-rule-transfer/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/kljnepk/sensor-rule-transfer/actions/workflows/tests.yml)
 
-A sensor fails and two tasks lose the input they need. A third task can still run. When is it safe to restore the suspended decisions?
+A sensor fails. Two tasks have to stop making decisions. A third can keep running. How much evidence should it take to restart the first two?
 
-This offline experiment uses four synthetic worlds. Two tasks share a learned rule with opposite outputs. An incomplete calibration can hide a continuing fault. The [recovery test](docs/experiment.md) measures both incorrect decisions and the cost of waiting for more data.
+In one [simulated fault](docs/experiment.md), a partial calibration led the old rule to make 256 false approvals and 256 false denials. The revised rule withheld all 1,024 affected decisions. There’s a cost to waiting. Even when the simulated sensor works again, those decisions stay on hold until the calibration is complete.
+
+The experiment runs offline in four synthetic settings. Two tasks use the same rule with opposite outputs.
 
 ## Run it
 
@@ -33,7 +35,7 @@ For structured scores, rule identifiers, truth tables and task bindings, run `py
 
 The portable implementation agrees with all 9,504 archived decisions, including abstentions. The original project's hand-built classical equivalent produced identical decisions on these rows.
 
-## A failure a nominal replay misses
+## What happens when calibration misses a fault?
 
 Start with two tasks already suspended. Recalibrate while the fault continues and omit the affected regime entirely, or show just one side of its lost signal. In **each** condition the historical implementation issues 256 false approvals and 256 false denials on 1,024 affected decisions. The revised implementation retains both suspensions and makes 1,024 abstentions. All 1,568 other decisions are correct in each condition.
 
